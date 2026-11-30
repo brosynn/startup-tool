@@ -8,10 +8,12 @@ if (isset($_SESSION['selected_org']))
 
 if (isset($_POST['title']))
     {
-        $sql = "INSERT INTO questions (org_id, title, min_len) VALUES (?, ?, ?)";
+        $sql = "INSERT INTO questions (org_id, title, max_len) VALUES (?, ?, ?)";
         $stmt = $conn->prepare($sql);
 
-        
+        echo $selected_org['id'];
+        echo $_POST['title'];
+        echo $_POST['limit'];
         $stmt->bind_param("isi", $selected_org['id'], $_POST['title'], $_POST['limit']);
 
         $stmt->execute();
