@@ -29,17 +29,11 @@ if (isset($_POST['org_name'])) {
 
 // 2. Join the organization
 if (isset($_POST['join']) && isset($_SESSION['organization'], $_SESSION['user_id'])) {
-    $sql = "INSERT INTO orgmembers (user_id, org_id) VALUES (?, ?)";
-    $stmt = $conn->prepare($sql);
-    $user_param = (int) $_SESSION['user_id'];
-    $org_param = (int) $_SESSION['organization']['id'];
-    $stmt->bind_param("ii", $user_param, $org_param);
-    $stmt->execute();
-
+    orgJoinRequest($_SESSION['user_id'], $_SESSION['organization']['id']);
     unset($_SESSION['organization']);
     
     // Redirect safely in PHP after DB insertion succeeds
-    header("Location: index.php");
+    header("Location: dashboard.php");
     exit;
 }
 ?>

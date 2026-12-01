@@ -44,13 +44,15 @@ function getUserRoles(int $user) { // will return two indexed arrays with the us
     $stmt->execute();
     $roles = $stmt->get_result();
     foreach ($roles as $role) { // each $role has 2 associative array values, id and name. 
-        $id_list[] = $role['id'];
-        $name_list[] = $role['name'];
+        if (!in_array($role['id'], $id_list) && !in_array($role['name'], $name_list)) {
+            $id_list[] = $role['id'];
+            $name_list[] = $role['name'];
+        }
     }
     return ['ids' => $id_list, 'names' => $name_list];
 }
 
-function getUserOrgRequests(int $user) { // will return two indexed arrays with the user's requested organization 'ids' and the organization 'names' respectively.
+function getUserOrgRequests(int $user) { // will return two indexed arrays with the ALL of the user's requested organization 'ids' and the organization 'names' respectively, regardless of their status.
     global $conn;
     $id_list = [];
     $name_list = [];
@@ -72,7 +74,7 @@ function getUserOrgRequests(int $user) { // will return two indexed arrays with 
 }
 
 function getUserOrgs(int $user, int $status) { /* will return two indexed arrays with the user's organization 'ids' and the organization 'names' respectively.
-will only return organizations with the requested join status*/
+will only return organizations with the parameterred join status (0, 1, or 2)*/
     global $conn;
     $id_list = [];
     $name_list = [];
@@ -127,14 +129,7 @@ function uploadFile(mixed $file) { // uploads a file to the db and returns its i
             $stmt->execute();
 
             // get the id of the file just inserted
-            $sql = "SELECT id FROM files WHERE path = ? AND name = ?";
-            $stmt = $conn->prepare($sql);
-
-            $stmt->bind_param("ss", $target_dir, $file_name);
-
-            $stmt->execute();
-            $result = $stmt->get_result();
-            $file_id = $result->fetch_all()[0][0];
+            $file_id = $conn->insert_id;
         } 
         else {
             echo "Error uploading file.";
@@ -143,36 +138,43 @@ function uploadFile(mixed $file) { // uploads a file to the db and returns its i
     return $file_id;
 }
 
-/*function stmtExecute(string $sql, string $types, mixed $values) {
+function orgJoinRequest(int $user, int $org) { // to be used to initially request to join an org but NOT to accept/deny
     global $conn;
-    $stmt = $conn->prepare($sql);
+    $orgs_pending = getUserOrgs($user, 0)['ids']; // return all the orgs user IS PENDING to join
+    $orgs_accepted = getUserOrgs($user, 1)['ids']; // return all the orgs user IS ACCEPTED in
+    $orgs_denied = getUserOrgs($user, 2)['ids']; // return all the orgs user IS DENIED from
 
-    $valueString = arrayToString($values);
-    $code = "stmt->bind_param(\"$types\", $valueString);";
-    echo $code; // stmtExecute("INSERT INTO posts (title, text, file, author) VALUES (?, ?, ?, ?)", "ssii", ['"help"', '"oh god"', 2, 3]);
-    // $stmt->bind_param("$types", $values);
-    eval($code);
-    $stmt->execute();
-
-}*/
-
-function orgJoinRequest(int $user, int $org) {
-    global $conn;
-    $org_ids = getUserOrgRequests($user)['ids'];
-
-    if (!in_array($org, $org_ids)) {
+    // checks if the user is already pending/approved/denied from the org. if not, submit the request.
+    if (in_array($org, $orgs_pending)) {
+        return "User already requested to join this organization!";
+    }
+    else if (in_array($org, $orgs_accepted)) {
+        return "You're already in this organization!";
+    }
+    else if (in_array($org, $orgs_denied)) {
+        return "You've been denied from this organization.";
+    }
+    else {
         $sql = "INSERT INTO orgmembers (user_id, org_id, status) VALUES (?, ?, 0)";
         $stmt = $conn->prepare($sql);
 
-        // 'ss' means the parameters are strings
-        //$stmt->bind_param("ss", $target_dir, $file_name);
+        $stmt->bind_param("ii", $user, $org);
 
-        //$stmt->execute();
+        $stmt->execute();
     }
-    return "User already requested to join this organization!";
+    return "Join request submitted!";
 }
 
-function createPost(string $title, string $body_text, mixed $file, int $author, mixed $target_orgs, mixed $target_roles) { // creates a post
+function postToOrg(int $post, int $org) {
+    $sql = "INSERT INTO orgposts (post, org) VALUES (?, ?)";
+    $stmt = $conn->prepare($sql);
+
+    $stmt->bind_param("ii", $post, $org);
+
+    $stmt->execute();
+}
+
+function createPost(string $title, string $body_text, mixed $file, int $author, int $target_org, mixed $target_roles) { // creates a post
     global $conn;
     $file_id = uploadFile($file);
 
@@ -185,6 +187,24 @@ function createPost(string $title, string $body_text, mixed $file, int $author, 
     $stmt->bind_param("ssii", $title, $body_text, $file_id, $author);
 
     $stmt->execute();
+
+    $post_id = $conn->insert_id;
+    echo "id of post just created: $post_id";
+    $sql = "INSERT INTO orgposts (post, org) VALUES (?, ?);";
+    $stmt = $conn->prepare($sql);
+
+    $stmt->bind_param("ii", $post_id, $target_org);
+
+    $stmt->execute();
+
+    foreach ($target_roles as $role) {
+        $sql = "INSERT INTO roleposts (post, role) VALUES (?, ?);";
+        $stmt = $conn->prepare($sql);
+
+        $stmt->bind_param("ii", $post_id, $role);
+
+        $stmt->execute();
+    }
 }
 
 /*function getViewablePosts(int $user) { // returns an indexed array containing the ids of every post viewable by the entered user.

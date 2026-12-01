@@ -4,7 +4,7 @@ require_once 'login-check.php';
 require_once 'sql-functions.php';
 
 if (isset($_POST['title'])) {
-    createPost($_POST['title'], $_POST['text'], $_FILES['file'], $_SESSION['user_id'], $_POST['posted_to_org'], $_POST['posted_to_role']);
+    createPost($_POST['title'], $_POST['text'], $_FILES['file'], $_SESSION['user_id'], $_POST['posted_to_org'], $_POST['posted_to_roles']);
 }
 
 ?>
@@ -29,9 +29,9 @@ if (isset($_POST['title'])) {
             <h2>For whom shall this post be designated?!</h2>
             <label for="org">Organization(s): </label>
             <?php 
-                $orgs = getUserOrgs($_SESSION['user_id']);
+                $orgs = getUserOrgs($_SESSION['user_id'], 1);
                 foreach($orgs['ids'] as $index => $org) { ?>
-                <input type="radio" name="posted_to_org[]" value="<?php echo $orgs['ids'][$index]; ?>" required <?php
+                <input type="radio" name="posted_to_org" value="<?php echo $orgs['ids'][$index]; ?>" required <?php
                 if ($index == 0) {
                     echo "checked";
                 }
@@ -40,8 +40,9 @@ if (isset($_POST['title'])) {
             <label for="role">Roles: </label>
             <?php 
                 $roles = getUserRoles($_SESSION['user_id']);
+                echo "Role ids: " . arrayToString($roles['ids']);
                 foreach($roles['ids'] as $index => $role) { ?>
-                <input type="checkbox" name="posted_to_role[]" value="<?php echo $roles['ids'][$index] ?>"><?php echo $roles['names'][$index] ?></input>
+                <input type="checkbox" name="posted_to_roles[]" value="<?php echo $roles['ids'][$index] ?>"><?php echo $roles['names'][$index] ?></input>
             <?php } ?>
         </form>
     </body>
