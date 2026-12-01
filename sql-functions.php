@@ -143,6 +143,7 @@ function orgJoinRequest(int $user, int $org) { // to be used to initially reques
     $orgs_pending = getUserOrgs($user, 0)['ids']; // return all the orgs user IS PENDING to join
     $orgs_accepted = getUserOrgs($user, 1)['ids']; // return all the orgs user IS ACCEPTED in
     $orgs_denied = getUserOrgs($user, 2)['ids']; // return all the orgs user IS DENIED from
+    // echo "Pending: " . arrayToString($orgs_pending) . " Accepted: " . arrayToString($orgs_accepted) . " Denied: " . arrayToString($orgs_denied);
 
     // checks if the user is already pending/approved/denied from the org. if not, submit the request.
     if (in_array($org, $orgs_pending)) {

@@ -30,15 +30,7 @@ if (isset($_POST['org_name'])) {
 // 2. Join the organization
 if (isset($_POST['join']) && isset($_SESSION['organization'], $_SESSION['user_id'])) {
    // 1. Insert the user into orgmembers
-    $sql = "INSERT INTO orgmembers (user_id, org_id) VALUES (?, ?)";
-    $stmt = $conn->prepare($sql);
-
-    $user_param = (int) $_SESSION['user_id'];
-    $org_param  = (int) $_SESSION['organization']['id'];
-
-    $stmt->bind_param("ii", $user_param, $org_param);
-    $stmt->execute();
-    $stmt->close();
+    orgJoinRequest($_SESSION['user_id'], $_SESSION['organization']['id']);
 
     // 2. Fetch questions for the organization
     $sql_q = "SELECT * FROM questions WHERE org_id = ?";
