@@ -29,12 +29,52 @@ if (isset($_POST['org_name'])) {
 
 // 2. Join the organization
 if (isset($_POST['join']) && isset($_SESSION['organization'], $_SESSION['user_id'])) {
-    orgJoinRequest($_SESSION['user_id'], $_SESSION['organization']['id']);
+   // 1. Insert the user into orgmembers
+    $sql = "INSERT INTO orgmembers (user_id, org_id) VALUES (?, ?)";
+    $stmt = $conn->prepare($sql);
+
+    $user_param = (int) $_SESSION['user_id'];
+    $org_param  = (int) $_SESSION['organization']['id'];
+
+    $stmt->bind_param("ii", $user_param, $org_param);
+    $stmt->execute();
+    $stmt->close();
+
+    // 2. Fetch questions for the organization
+    $sql_q = "SELECT * FROM questions WHERE org_id = ?";
+    $stmt_q = $conn->prepare($sql_q);
+    $stmt_q->bind_param("i", $org_param); // Reuse $org_param from above
+    $stmt_q->execute();
+    $questions = $stmt_q->get_result()->fetch_all(MYSQLI_ASSOC);
+    $stmt_q->close();
+
+    // 3. Prepare the INSERT statement ONCE outside the loop
+    $sql_resp = "INSERT INTO responses (q_id, user_id, response) VALUES (?, ?, ?)";
+    $stmt_resp = $conn->prepare($sql_resp);
+
+    // Bind variables once; their values will update inside the loop
+    $stmt_resp->bind_param("iis", $q_id, $user_param, $response_text);
+
+    foreach ($questions as $q) {
+        $q_id = (int) $q['id'];
+        // Safely get the POST value, defaulting to an empty string if missing
+        $response_text = $_POST['answers'][$q_id] ?? ''; 
+        echo 'q_' . $q_id;
+        
+        if ($stmt_resp->execute()) {
+            echo "Saved response for question ID: " . $q_id . "<br>";
+        } else {
+            echo "Error saving question ID: " . $q_id . "<br>";
+        }
+    }
+
+    $stmt_resp->close();
+
     unset($_SESSION['organization']);
     
     // Redirect safely in PHP after DB insertion succeeds
-    header("Location: dashboard.php");
-    exit;
+    //header("Location: org-join.php");
+    //exit;
 }
 ?>
 
