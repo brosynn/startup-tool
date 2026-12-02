@@ -11,6 +11,20 @@ function userInfo(int $user) {
     echo "<br>Role IDs: " . arrayToString($roles['ids']) . "<br>Role Names: " . arrayToString($roles['names']);
 }
 
+function userIDtoName(int $id) {
+    global $conn;
+
+    $sql = "SELECT user FROM users
+    WHERE id = ?";
+
+    $stmt = $conn->prepare($sql);
+    $stmt->bind_param("i", $id);
+
+    $stmt->execute();
+    $result = $stmt->get_result()->fetch_all();
+    return $result[0][0];
+}
+
 function getUserCols(int $user) { // will return an associative array containing the user's 'user', 'first_name', and 'last_name'
     global $conn;
 

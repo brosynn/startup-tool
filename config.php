@@ -33,10 +33,5 @@ session_set_cookie_params([
 session_start();
 $current_page = basename($_SERVER['SCRIPT_NAME']);
 
-if ((!($_SESSION['logged_in']) && !($current_page === 'login.php')))
-{
-    header('Location: login.php');
-}
-
 require_once 'sql-functions.php';
 ?>

@@ -1,3 +1,5 @@
+<?php include_once 'sql-functions.php'; ?>
+
 <!DOCTYPE html>
 <html lang="en">
     <head>
@@ -11,6 +13,8 @@
     </head>
     <body>
         <header>
-
+            <?php if (isset($_SESSION['user_id'])) {
+                echo "Logged in as: " . userIDtoName($_SESSION['user_id']);
+            } ?>
         </header>
         <main>
