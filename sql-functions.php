@@ -222,18 +222,27 @@ function createPost(string $title, string $body_text, mixed $file, int $author, 
     }
 }
 
-/*function getViewablePosts(int $user) { // returns an indexed array containing the ids of every post viewable by the entered user.
+function getViewablePosts(int $user) { // returns an indexed array containing the ids of every post viewable by the entered user.
     // check the organization(s) and role(s) of the user to return which posts they're allowed to view
     global $conn;
     $post_list = [];
 
-    $org_list = getUserOrgs($user)[0];
-    $role_list = getUserRoles($user)[0];
+    $org_list = getUserOrgs($user, 1)['ids'];
+    $role_list = getUserRoles($user)['ids'];
 
-    $org_placeholders = implode(',', array_fill(0, count($org_list), '?'));
-    $role_placeholders = implode(',', array_fill(0, count($role_list), '?'));
+    $org_placeholders = "(" . arrayToString($org_list) . ")";
+    $role_placeholders = "(" . arrayToString($role_list) . ")";
+    echo "orgs: $org_placeholders, roles: $role_placeholders";
 
-    $sql = "SELECT posts.id FROM posts JOIN users as author JOIN orgmembers
-    ON author.id = ";
-}*/
+    $sql = "SELECT posts.id AS id FROM posts JOIN orgmembers JOIN rolemembers
+    ON orgmembers.status = 1
+    WHERE orgmembers.org_id IN $org_placeholders
+    AND rolemembers.role IN $role_placeholders";
+    $stmt = $conn->prepare($sql);
+    $stmt->execute();
+    $result = $stmt->get_result();
+    foreach ($result as $post) {
+        echo $post['id'];
+    }
+}
 ?>

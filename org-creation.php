@@ -1,6 +1,6 @@
 <?php include 'config.php'; 
-include 'sql-functions.php';
-include 'login-check.php';
+include_once 'sql-functions.php';
+include_once 'login-check.php';
 
 $set_check = null;
 if (isset($_POST['name'])) {
