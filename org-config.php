@@ -3,7 +3,7 @@
 // session_start(); 
 
 require_once 'config.php';
-include 'sql-functions.php';
+include_once 'sql-functions.php';
 
 if (isset($_POST['selection']))
     {
@@ -170,6 +170,8 @@ $_SESSION['orgs_owned'] = $orgs_owned;
         </form>
 
         <iframe src="add-question.php" width="75%" height="500" style="border:1px solid #ccc;"></iframe>
+        <br>
+        <iframe src="application-viewer.php" width="75%" height="500" style="border:1px solid #ccc;"></iframe>
 
 
     
