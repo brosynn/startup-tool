@@ -234,10 +234,12 @@ function getViewablePosts(int $user) { // returns an indexed array containing th
     $role_placeholders = "(" . arrayToString($role_list) . ")";
     echo "orgs: $org_placeholders, roles: $role_placeholders";
 
-    $sql = "SELECT posts.id AS id FROM posts JOIN orgmembers JOIN rolemembers
+    $sql = "SELECT posts.id AS id FROM posts JOIN orgmembers JOIN rolemembers JOIN orgposts JOIN roleposts
     ON orgmembers.status = 1
     WHERE orgmembers.org_id IN $org_placeholders
-    AND rolemembers.role IN $role_placeholders";
+    AND rolemembers.role IN $role_placeholders
+    AND orgposts.post = posts.id
+    AND roleposts.post = posts.id";
     $stmt = $conn->prepare($sql);
     $stmt->execute();
     $result = $stmt->get_result();
