@@ -234,17 +234,30 @@ function getViewablePosts(int $user) { // returns an indexed array containing th
     $role_placeholders = "(" . arrayToString($role_list) . ")";
     echo "orgs: $org_placeholders, roles: $role_placeholders";
 
-    $sql = "SELECT posts.id AS id FROM posts JOIN orgmembers JOIN rolemembers JOIN orgposts JOIN roleposts
-    ON orgmembers.status = 1
-    WHERE orgmembers.org_id IN $org_placeholders
-    AND rolemembers.role IN $role_placeholders
-    AND orgposts.post = posts.id
-    AND roleposts.post = posts.id";
+    $sql = "SELECT posts.id AS id FROM posts JOIN orgposts JOIN roleposts
+    ON orgposts.post = posts.id
+    AND orgposts.org IN $org_placeholders
+    AND roleposts.post = posts.id
+    AND roleposts.role IN $role_placeholders;";
     $stmt = $conn->prepare($sql);
     $stmt->execute();
     $result = $stmt->get_result();
     foreach ($result as $post) {
+        $post_list[] = $post;
         echo $post['id'];
     }
+    return $post_list;
+}
+
+function postInfo(int $post) { // returns an associative array containing the 'title', 'text', 'file', and 'author' of the entered post.
+    global $conn;
+
+    $sql = "SELECT title, text, file, author FROM posts
+    WHERE id = $post";
+    $stmt = $conn->prepare($sql);
+    $stmt->execute();
+    $result = $stmt->get_result()->fetch_assoc();
+    
+    return $result;
 }
 ?>
