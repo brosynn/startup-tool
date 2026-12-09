@@ -232,7 +232,6 @@ function getViewablePosts(int $user) { // returns an indexed array containing th
 
     $org_placeholders = "(" . arrayToString($org_list) . ")";
     $role_placeholders = "(" . arrayToString($role_list) . ")";
-    echo "orgs: $org_placeholders, roles: $role_placeholders";
 
     $sql = "SELECT posts.id AS id FROM posts JOIN orgposts JOIN roleposts
     ON orgposts.post = posts.id
@@ -256,8 +255,20 @@ function postInfo(int $post) { // returns an associative array containing the 't
     WHERE id = $post";
     $stmt = $conn->prepare($sql);
     $stmt->execute();
+    $result = $stmt->get_result()[0]->fetch_assoc();
+    echo arrayToString($result); // help me here
+    return $result;
+}
+
+function getFileSource(int $file) { // returns the directory to the file requested
+    global $conn;
+
+    $sql = "SELECT path, name FROM files
+    ON id = $file";
+    $stmt = $conn->prepare($sql);
+    $stmt->execute();
     $result = $stmt->get_result()->fetch_assoc();
     
-    return $result;
+    return $result['path'] . $result['name'];
 }
 ?>
