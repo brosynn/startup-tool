@@ -43,14 +43,25 @@ if (isset($_POST['join']) && isset($_SESSION['organization'], $_SESSION['user_id
     $questions = $stmt_q->get_result()->fetch_all(MYSQLI_ASSOC);
     $stmt_q->close();
 
+    $stmt = $conn->query("SELECT app_id FROM responses ORDER BY app_id DESC LIMIT 1");
+
+    if ($stmt && $row = $stmt->fetch_assoc()) {
+        $next_app = $row['app_id'];
+        $next_app++;
+        echo $next_app;
+    } else {
+        // Table is empty (or query failed)
+        echo "try again loser"; 
+    }
+
     // 3. Prepare the INSERT statement ONCE outside the loop
-    if ($response == "Join request submitted!")
+    if (str_contains($response, 'Join request submitted'))
         {
-            $sql_resp = "INSERT INTO responses (q_id, user_id, response) VALUES (?, ?, ?)";
+            $sql_resp = "INSERT INTO responses (q_id, user_id, response, app_id) VALUES (?, ?, ?, ?)";
             $stmt_resp = $conn->prepare($sql_resp);
 
             // Bind variables once; their values will update inside the loop
-            $stmt_resp->bind_param("iis", $q_id, $user_param, $response_text);
+            $stmt_resp->bind_param("iisi", $q_id, $user_param, $response_text, $next_app);
 
             foreach ($questions as $q) 
             {
@@ -62,12 +73,13 @@ if (isset($_POST['join']) && isset($_SESSION['organization'], $_SESSION['user_id
                 if ($stmt_resp->execute()) {
                     echo "Saved response for question ID: " . $q_id . "<br>";
                 } else {
-                    echo "Error saving question ID: " . $q_id . "<br>";
+                    echo "Error saving question ID " . $q_id . ": " . $stmt_resp->error . "<br>";
                 }
             }
+        $stmt_resp->close();
         }
 
-    $stmt_resp->close();
+
 
     unset($_SESSION['organization']);
     
