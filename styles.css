@@ -1,11 +1,17 @@
+header {
+    background-color: #FFE0BD;
+}
+body {
+    background-color: #FFE0BD;
+    margin: 0px;
+    padding: 0px;
+}
 main {
     display: flex;
     flex-direction: column;
-    background-color: #FFE0BD;
     align-items: center;
     vertical-align: middle;
 }
-
 button {
     background-color: #d4b796;
     width: 180px;
@@ -15,7 +21,9 @@ button {
     margin: 20px;
     font-family: "BBH Bogle", sans-serif;
 }
-
 button:hover {
     background-color: #c3a685;
+}
+.post {
+    border: 3px solid slategrey;
 }

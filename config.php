@@ -34,4 +34,3 @@ session_start();
 $current_page = basename($_SERVER['SCRIPT_NAME']);
 
 require_once 'sql-functions.php';
-?>

@@ -1,5 +1,4 @@
 <?php include_once 'sql-functions.php'; ?>
-
 <!DOCTYPE html>
 <html lang="en">
     <head>

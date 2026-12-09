@@ -242,8 +242,7 @@ function getViewablePosts(int $user) { // returns an indexed array containing th
     $stmt->execute();
     $result = $stmt->get_result();
     foreach ($result as $post) {
-        $post_list[] = $post;
-        echo $post['id'];
+        $post_list[] = $post['id'];
     }
     return $post_list;
 }
@@ -255,8 +254,7 @@ function postInfo(int $post) { // returns an associative array containing the 't
     WHERE id = $post";
     $stmt = $conn->prepare($sql);
     $stmt->execute();
-    $result = $stmt->get_result()[0]->fetch_assoc();
-    echo arrayToString($result); // help me here
+    $result = $stmt->get_result()->fetch_assoc();
     return $result;
 }
 
@@ -271,4 +269,3 @@ function getFileSource(int $file) { // returns the directory to the file request
     
     return $result['path'] . $result['name'];
 }
-?>
