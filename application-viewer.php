@@ -10,7 +10,14 @@ $offset = isset($_GET['offset']) ? max(0, (int)$_GET['offset']) : 0;
 
 if (isset($_POST['status'])) // make an sql qury using user and org ids to determain actual id of application in table to pass into function
 {
-   
+  $stmt = $conn->prepare("SELECT id FROM orgmembers WHERE user_id = ? AND org_id = ?");
+  $stmt->bind_param("ii", $_SESSION['user_id'], $selected_org['id']); 
+  $stmt->execute();
+  $result = $stmt->get_result();
+  $member = $result->fetch_assoc();
+
+  orgJoinHandle($member['id'], $_POST['status']);
+
 }
 
 
