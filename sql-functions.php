@@ -180,6 +180,15 @@ function orgJoinRequest(int $user, int $org) { // to be used to initially reques
     return "Join request submitted!";
 }
 
+function orgJoinHandle(int $id, int $status)
+{
+    global $conn;
+    $sql = "UPDATE orgmembers SET orgmembers.status = ? WHERE id = ?";
+    $stmt = $conn->prepare($sql);
+    $stmt->bind_param("ii", $status, $id);
+    $stmt->execute();
+}
+
 function postToOrg(int $post, int $org) {
     $sql = "INSERT INTO orgposts (post, org) VALUES (?, ?)";
     $stmt = $conn->prepare($sql);

@@ -39,7 +39,7 @@ if (isset($_SESSION['selected_org']))
                                 $stmt = $conn->prepare($sql);
                                 $stmt->bind_param('ssssi', $_POST['name'], $_POST['desc'], $target_dir, $file_name, $_SESSION['selected_org']['id']);
                                 $stmt->execute();
-
+                        
                                 $sql = "SELECT * FROM organizations WHERE id = ?";
                                 $stmt = $conn->prepare($sql);
                                 $stmt->bind_param("i", $_POST['selection']);
