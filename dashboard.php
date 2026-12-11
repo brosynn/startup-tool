@@ -5,10 +5,11 @@ require_once 'login-check.php';
 $post_list = getViewablePosts($_SESSION['user_id']);
 include 'header.php'; ?>
     <h1>Welcome to your Dashboard!</h1>
-    <p>I hate you</p>
+    <p><?php openABrowser(); ?></p>
     <button onclick="window.location.href='post-creation.php'">Create Post</button>
     <button onclick="window.location.href='org-creation.php'">Create Organization</button>
     <button onclick="window.location.href='org-join.php'">Join Organization</button>
+    <button onclick="window.location.href='logout.php'">Log Out</button>
     <div id="posts">
         <?php foreach($post_list as $post) :
             $post_info = postInfo($post);?>
