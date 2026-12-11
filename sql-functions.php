@@ -269,3 +269,7 @@ function getFileSource(int $file) { // returns the directory to the file request
     
     return $result['path'] . $result['name'];
 }
+
+function openABrowser() {
+    echo "Go fuck yourself";
+}
