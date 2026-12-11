@@ -232,12 +232,13 @@ function getViewablePosts(int $user) { // returns an indexed array containing th
 
     $org_placeholders = "(" . arrayToString($org_list) . ")";
     $role_placeholders = "(" . arrayToString($role_list) . ")";
-
+    // if they're in an org do this ->
     $sql = "SELECT posts.id AS id FROM posts JOIN orgposts JOIN roleposts
     ON orgposts.post = posts.id
     AND orgposts.org IN $org_placeholders
     AND roleposts.post = posts.id
     AND roleposts.role IN $role_placeholders;";
+    echo $sql;
     $stmt = $conn->prepare($sql);
     $stmt->execute();
     $result = $stmt->get_result();
@@ -272,4 +273,16 @@ function getFileSource(int $file) { // returns the directory to the file request
 
 function openABrowser() {
     echo "Go fuck yourself";
+}
+
+function createRole(int $org, string $name) {
+    global $conn;
+
+    $sql = "INSERT INTO roles (org, name) VALUES (?, ?)";
+    $stmt = $conn->prepare($sql);
+
+    // 'ss' means the parameters are strings
+    $stmt->bind_param("is", $org, $name);
+
+    $stmt->execute();
 }
