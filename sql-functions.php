@@ -295,3 +295,58 @@ function createRole(int $org, string $name) {
 
     $stmt->execute();
 }
+
+function claimRole(int $user, int $role) { // Allows a user to claim a role
+    global $conn;
+
+    $sql = "SELECT id FROM rolemembers
+    ON user = ?
+    WHERE role = ?";
+    $stmt = $conn->prepare($sql);
+    $stmt->bind_param("ii", $user, $role);
+    $stmt->execute();
+    $result = $stmt->get_result()->fetch_assoc();
+
+    // need to make sure the user is in the org that the role is attached to
+
+    if (count($result['id']) == 0) { // makes sure the role is not already owned by the user
+        $sql = "INSERT INTO rolemembers (user, role) VALUES (?, ?)";
+        $stmt = $conn->prepare($sql);
+        $stmt->bind_param("ii", $user, $role);
+        $stmt->execute();
+        return "Gave user $user the role with id $role!";
+    }
+    return "User $user already has role with id $role.";
+}
+
+function getRoleOrg(int $role) {
+    global $conn;
+
+    $sql = "SELECT org FROM roles
+    WHERE id = ?";
+    $stmt = $conn->prepare($sql);
+    $stmt->bind_param("i", $role);
+    $stmt->execute();
+    $result = $stmt->get_result()->fetch_assoc();
+    return $result['org'];
+}
+
+function roleEligible($user, $role) {
+    $role_org = getRoleOrg($role); // make sure the user is in the org that the role is attached to
+
+    $org_list = getUserOrgs($user, 1)['ids'];
+    $role_list = getUserRoles($user)['ids'];
+
+    $org_placeholders = "(" . arrayToString($org_list) . ")";
+    $role_placeholders = "(" . arrayToString($role_list) . ")";
+    // if they're in an org do this ->
+    $sql = "SELECT posts.id AS id FROM posts JOIN orgposts JOIN roleposts
+    ON orgposts.post = posts.id
+    AND orgposts.org IN $org_placeholders
+    AND roleposts.post = posts.id
+    AND roleposts.role IN $role_placeholders;";
+    echo $sql;
+    $stmt = $conn->prepare($sql);
+    $stmt->execute();
+    $result = $stmt->get_result();
+}
