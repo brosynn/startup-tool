@@ -11,7 +11,7 @@ $offset = isset($_GET['offset']) ? max(0, (int)$_GET['offset']) : 0;
 if (isset($_POST['status'])) // make an sql qury using user and org ids to determain actual id of application in table to pass into function
 {
   $stmt = $conn->prepare("SELECT id FROM orgmembers WHERE user_id = ? AND org_id = ?");
-  $stmt->bind_param("ii", $_SESSION['user_id'], $selected_org['id']); 
+  $stmt->bind_param("ii", $_POST['u_id'], $selected_org['id']); 
   $stmt->execute();
   $result = $stmt->get_result();
   $member = $result->fetch_assoc();
@@ -43,7 +43,8 @@ if ($offset > $total - 1) {
 
 $sql = "SELECT 
     questions.title, 
-    responses.response 
+    responses.response,
+    responses.user_id 
 FROM questions 
 LEFT JOIN responses 
     ON responses.q_id = questions.id 
@@ -74,6 +75,7 @@ while ($row = $result->fetch_assoc()) {
     // Access each title and response individually inside the loop
     echo "<h3>" . htmlspecialchars($row['title']) . "</h3>";
     echo "<p>" . htmlspecialchars($row['response']) . "</p>";
+    $u_id = $row['user_id'];
 }
 
 
@@ -108,11 +110,13 @@ while ($row = $result->fetch_assoc()) {
   Next
 </a>
 
+
 <form action="<?php echo htmlspecialchars($_SERVER['PHP_SELF'], ENT_QUOTES, 'UTF-8'); ?>" method="POST">
     <h2>Accept or Deny Application:</h2>
     <strong><label for="accept">Accept</label>
     <input name="status" type="radio" value="1" required><br>
     <label for="deny">Deny</label>
     <input name="status" value="2" type="radio" required></strong><br>
+    <input type="hidden" name="u_id" value="<?= htmlspecialchars($u_id) ?>">
     <button type="submit" onclick="window.location.href='application-viewer.php'">Submit</button>
 </form>
