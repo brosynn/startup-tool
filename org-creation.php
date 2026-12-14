@@ -23,6 +23,9 @@ if (isset($_POST['name'])) {
             $stmt->bind_param("ssssi", $name, $desc, $file_name, $target_dir, $_SESSION['user_id']);
 
             $stmt->execute();
+            
+            $org_id = $conn->insert_id;
+            createRole($org_id, "Member");
     
             echo "Organization added successfully!";
         } 
