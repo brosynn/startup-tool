@@ -179,13 +179,16 @@ function orgJoinRequest(int $user, int $org) { // to be used to initially reques
     return "Join request submitted!";
 }
 
-function orgJoinHandle(int $id, int $status)
-{
+function orgJoinHandle(int $id, int $status) {
     global $conn;
     $sql = "UPDATE orgmembers SET orgmembers.status = ? WHERE id = ?";
     $stmt = $conn->prepare($sql);
     $stmt->bind_param("ii", $status, $id);
     $stmt->execute();
+
+    if ($status == 1) {
+        // claim role "Member" for the org
+    }
 }
 
 function postToOrg(int $post, int $org) {
