@@ -49,11 +49,10 @@ function getUserRoles(int $user) { // will return two indexed arrays with the us
     $name_list = [];
 
     $sql = "SELECT roles.id AS id, roles.name AS name FROM roles JOIN rolemembers
-    ON rolemembers.user = ? 
-    AND rolemembers.org = roles.org";
+    ON rolemembers.user = $user
+    AND rolemembers.role = roles.id;";
 
     $stmt = $conn->prepare($sql);
-    $stmt->bind_param("i", $user);
 
     $stmt->execute();
     $roles = $stmt->get_result();
