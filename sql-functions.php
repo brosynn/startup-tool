@@ -236,22 +236,24 @@ function getViewablePosts(int $user) { // returns an indexed array containing th
     $post_list = [];
 
     $org_list = getUserOrgs($user, 1)['ids'];
-    $role_list = getUserRoles($user)['ids'];
+    if (count($org_list) > 0) { // only do this if theyre in an org
+        $role_list = getUserRoles($user)['ids'];
 
-    $org_placeholders = "(" . arrayToString($org_list) . ")";
-    $role_placeholders = "(" . arrayToString($role_list) . ")";
-    // if they're in an org do this ->
-    $sql = "SELECT posts.id AS id FROM posts JOIN orgposts JOIN roleposts
-    ON orgposts.post = posts.id
-    AND orgposts.org IN $org_placeholders
-    AND roleposts.post = posts.id
-    AND roleposts.role IN $role_placeholders;";
-    echo $sql;
-    $stmt = $conn->prepare($sql);
-    $stmt->execute();
-    $result = $stmt->get_result();
-    foreach ($result as $post) {
-        $post_list[] = $post['id'];
+        $org_placeholders = "(" . arrayToString($org_list) . ")";
+        $role_placeholders = "(" . arrayToString($role_list) . ")";
+        // if they're in an org do this ->
+        $sql = "SELECT posts.id AS id FROM posts JOIN orgposts JOIN roleposts
+        ON orgposts.post = posts.id
+        AND orgposts.org IN $org_placeholders
+        AND roleposts.post = posts.id
+        AND roleposts.role IN $role_placeholders;";
+        echo $sql;
+        $stmt = $conn->prepare($sql);
+        $stmt->execute();
+        $result = $stmt->get_result();
+        foreach ($result as $post) {
+            $post_list[] = $post['id'];
+        }
     }
     return $post_list;
 }
