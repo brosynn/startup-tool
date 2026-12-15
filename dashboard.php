@@ -24,5 +24,4 @@ include 'header.php'; ?>
             </div>
         <?php endforeach; ?>
     </div>
-    <button onclick="window.location.href='logout.php'">Log Out</button>
 <?php include 'footer.php'; ?>

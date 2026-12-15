@@ -43,19 +43,23 @@ if ($offset > $total - 1) {
 
 $sql = "SELECT 
     questions.title, 
-    responses.response,
-    responses.user_id 
+    responses.response, 
+    responses.user_id, 
+    orgmembers.status 
 FROM questions 
 LEFT JOIN responses 
     ON responses.q_id = questions.id 
-    AND responses.app_id = (
+    AND responses.app_id = ( 
         SELECT DISTINCT responses.app_id 
         FROM responses 
         JOIN questions q ON responses.q_id = q.id 
         WHERE q.org_id = ? 
         ORDER BY responses.app_id ASC 
-        LIMIT 1 OFFSET ?
-    )
+        LIMIT 1 OFFSET ? 
+    ) 
+LEFT JOIN orgmembers 
+    ON orgmembers.user_id = responses.user_id 
+    AND orgmembers.status = 0 
 WHERE questions.org_id = ? 
 ORDER BY questions.id ASC";
 
