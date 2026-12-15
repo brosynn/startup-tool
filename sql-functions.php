@@ -87,7 +87,7 @@ function getUserOrgRequests(int $user) { // will return two indexed arrays with 
 }
 
 function getUserOrgs(int $user, int $status) { /* will return two indexed arrays with the user's organization 'ids' and the organization 'names' respectively.
-will only return organizations with the parameterred join status (0, 1, or 2)*/
+will only return organizations with the parametered join status (0, 1, or 2)*/
     global $conn;
     $id_list = [];
     $name_list = [];
@@ -308,7 +308,7 @@ function claimRole(int $user, int $role) { // Allows a user to claim a role
 
     // need to make sure the user is in the org that the role is attached to
 
-    if (count($result['id']) == 0) { // makes sure the role is not already owned by the user
+    if (count($result['id']) == 0 && roleEligible($user, $role)) { // makes sure the role is not already owned by the user and that the user is in the org the role is attached to
         $sql = "INSERT INTO rolemembers (user, role) VALUES (?, ?)";
         $stmt = $conn->prepare($sql);
         $stmt->bind_param("ii", $user, $role);
@@ -330,22 +330,14 @@ function getRoleOrg(int $role) {
     return $result['org'];
 }
 
-function roleEligible($user, $role) {
-    $role_org = getRoleOrg($role); // make sure the user is in the org that the role is attached to
+function roleEligible(int $user, int $role) { // returns true if the user is in the org that the role is attached to, else false
+    $role_org = getRoleOrg($role);
+    $user_orgs = getUserOrgs($user, 1)['ids'];
 
-    $org_list = getUserOrgs($user, 1)['ids'];
-    $role_list = getUserRoles($user)['ids'];
-
-    $org_placeholders = "(" . arrayToString($org_list) . ")";
-    $role_placeholders = "(" . arrayToString($role_list) . ")";
-    // if they're in an org do this ->
-    $sql = "SELECT posts.id AS id FROM posts JOIN orgposts JOIN roleposts
-    ON orgposts.post = posts.id
-    AND orgposts.org IN $org_placeholders
-    AND roleposts.post = posts.id
-    AND roleposts.role IN $role_placeholders;";
-    echo $sql;
-    $stmt = $conn->prepare($sql);
-    $stmt->execute();
-    $result = $stmt->get_result();
+    foreach ($user_orgs as $org) {
+        if ($org == $role_org) {
+            return true;
+        }
+    }
+    return false;
 }
