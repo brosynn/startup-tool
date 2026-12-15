@@ -54,6 +54,7 @@ if (isset($_POST['join']) && isset($_SESSION['organization'], $_SESSION['user_id
         echo "try again loser"; 
     }
 
+
     // 3. Prepare the INSERT statement ONCE outside the loop
     if (str_contains($response, 'Join request submitted'))
         {
@@ -76,6 +77,8 @@ if (isset($_POST['join']) && isset($_SESSION['organization'], $_SESSION['user_id
                     echo "Error saving question ID " . $q_id . ": " . $stmt_resp->error . "<br>";
                 }
             }
+
+
         $stmt_resp->close();
         }
 
